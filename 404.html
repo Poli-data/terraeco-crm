@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="robots" content="noindex,nofollow" />
-  <title>B2B CRM Terraeco — связанная логика и нормальные кружки</title>
+  <title>B2B CRM Terraeco — удобная воронка</title>
   <style>
     :root{
       --bg:#f4f7fb;
@@ -198,6 +198,38 @@
     .metric-row strong{font-weight:950}
 
 
+
+
+    /* --- OPTIMIZED VIEW: меньше шума, важное сверху --- */
+    .compact-actions{gap:8px}
+    .closed-count-pill{background:#dc2626;color:#fff;border-radius:999px;padding:2px 8px;font-weight:900;font-size:12px}
+    .more-actions{position:relative;display:inline-block}
+    .more-actions summary{list-style:none;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer;background:#fff;color:#123;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:13px}
+    .more-actions summary::-webkit-details-marker{display:none}
+    .more-actions[open] summary{background:#eef4ff;color:#1d4ed8}
+    .more-actions-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:260px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.18);padding:10px;display:grid;gap:7px}
+    .more-actions-menu button{width:100%;justify-content:flex-start;box-shadow:none;border:1px solid #e5edf7;background:#fbfdff}
+    .focus-strip{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin:12px 0 14px}
+    .focus-btn{border:1px solid var(--border);background:#fff;border-radius:16px;padding:12px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;cursor:pointer}
+    .focus-btn b{font-size:20px}.focus-btn.red b{color:var(--red)}.focus-btn.green b{color:var(--green)}.focus-btn.orange b{color:var(--orange)}.focus-btn.blue b{color:var(--blue)}
+    details.panel{padding:0;overflow:hidden}
+    details.panel > summary{padding:14px 16px;cursor:pointer;font-weight:900;list-style:none;background:#fff;border-radius:var(--radius)}
+    details.panel > summary::-webkit-details-marker{display:none}
+    details.panel[open] > summary{border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
+    details.panel > .details-body{padding:14px}
+    .mini-details{margin-top:7px;background:#f8fafc;border:1px solid #e5edf7;border-radius:12px;padding:8px}
+    .mini-details summary{cursor:pointer;font-weight:900;color:#334155;font-size:12px;list-style:none}
+    .mini-details summary::-webkit-details-marker{display:none}
+    .mini-details .small{margin-top:6px}
+    .board .col{max-height:760px;overflow:auto}
+    .col-title{position:sticky;top:0;background:#e9eef7;z-index:2;padding-bottom:8px}
+    .mobile-data-panel{margin-top:18px}
+    @media(max-width:900px){
+      .focus-strip{grid-template-columns:repeat(2,1fr)}
+      .more-actions{position:static}.more-actions-menu{position:fixed;left:12px;right:12px;top:82px;min-width:auto;max-height:70vh;overflow:auto}
+      .header-actions{gap:6px} .header-actions button,.more-actions summary{font-size:12px;padding:9px 10px}
+    }
+
   </style>
 </head>
 <body>
@@ -207,38 +239,45 @@
       <h1>B2B CRM Terraeco / Multibac</h1>
 
     </div>
-    <div class="header-actions">
-      <button class="call-top-btn" onclick="openCallModal()">☎️ Надо звонить <span id="callBadgeTop" class="call-count-pill">0</span></button>
-      <button class="btn-green" onclick="openLeadModal()">➕ Создать лид</button>
-      <button class="btn-blue" onclick="openActionManager('write')">✍️ Написали</button>
-      <button class="btn-blue" onclick="openActionManager('kp')">📨 КП отправлено</button>
-      <button class="btn-blue" onclick="openActionManager('form')">🧾 Форма заполнена</button>
-      <button class="btn-green" onclick="openActionManager('call')">☎️ Позвонили</button>
-      <button class="btn-warn" onclick="openActionManager('follow')">↺ Повтор</button>
-      <button class="btn-warn" onclick="openInterestManager('Интересно')">🔥 Интерес есть</button>
-      <button class="btn-red" onclick="openInterestManager('Не интересно')">🚫 Интереса нет</button>
-      <button class="btn-red" onclick="openActionManager('issue')">⚠️ Email ошибка</button>
-      <button onclick="exportCSV()">⬇️ Экспорт CSV</button>
-      <button class="btn-green" onclick="exportBackupJSON()">💾 Сохранить результат</button>
-      <button class="btn-blue" onclick="triggerImportBackup()">📲 Загрузить результат</button>
-      <button class="btn-warn" onclick="downloadHTMLSnapshot()">📤 Файл для отправки</button>
-      <button class="btn-warn" onclick="resetAllConfirm()">↺ Сбросить отметки</button>
+    <div class="header-actions compact-actions">
+      <button class="call-top-btn" onclick="openCallModal()">☎️ Звонить <span id="callBadgeTop" class="call-count-pill">0</span></button>
+      <button class="btn-green" onclick="openLeadModal()">➕ Лид</button>
+      <button class="btn-blue" onclick="openActionManager('kp')">📨 КП</button>
+      <button class="btn-warn" onclick="openInterestManager('Интересно')">🔥 Интерес</button>
+      <button class="btn-red" onclick="openTopStatList('closed')">🚫 Нет интереса <span id="closedBadgeTop" class="closed-count-pill">0</span></button>
+      <details class="more-actions">
+        <summary>Ещё</summary>
+        <div class="more-actions-menu">
+          <button class="btn-blue" onclick="openActionManager('write')">✍️ Написали</button>
+          <button class="btn-blue" onclick="openActionManager('form')">🧾 Форма заполнена</button>
+          <button class="btn-green" onclick="openActionManager('call')">☎️ Позвонили</button>
+          <button class="btn-warn" onclick="openActionManager('follow')">↺ Повтор</button>
+          <button class="btn-red" onclick="openInterestManager('Не интересно')">🚫 Добавить в отказ</button>
+          <button class="btn-red" onclick="openActionManager('issue')">⚠️ Email ошибка</button>
+          <button onclick="exportCSV()">⬇️ Экспорт CSV</button>
+          <button class="btn-green" onclick="exportBackupJSON()">💾 Сохранить</button>
+          <button class="btn-blue" onclick="triggerImportBackup()">📲 Загрузить</button>
+          <button class="btn-warn" onclick="downloadHTMLSnapshot()">📤 Файл для отправки</button>
+          <button class="btn-warn" onclick="resetAllConfirm()">↺ Сбросить отметки</button>
+        </div>
+      </details>
     </div>
   </div>
 </header>
 <main>
   <section class="stats" id="stats"></section>
+  <section class="focus-strip" id="focusStrip"></section>
 
   <section class="panel clean-panel" id="mainAnalyticsPanel">
     <h2>📌 Главное по продажам</h2>
-    <p>Здесь видно главное: кто в работе, кто отказался, сколько написали, сколько КП/форм, сколько обзвонили и кому ещё нужно позвонить.</p>
     <div id="mainAnalytics"></div>
   </section>
 
 
   <section class="panel clean-panel">
     <h2>📊 Статистика по направлениям</h2>
-    <p>Кликни на любую строку внутри блока: откроется список компаний по этому показателю. Строка «КП / форма» покажет тех, кому уже отправлено КП или заполнена форма на сайте.</p>
+    <p>Клик по строке открывает список компаний.</p>
+    <div class="small-note" style="margin:10px 0 14px;color:#64748b;font-size:12px;line-height:1.35">Список «Нет интереса / закрыто» сохранён полностью. Красный сектор в кружках показывает только реальные отказы, а остальные закрытые/без ответа учитываются в сером секторе.</div>
     <div class="analytics-grid" id="segmentStats"></div>
   </section>
 
@@ -253,11 +292,13 @@
     <div class="filters" id="filters"></div>
   </section>
 
-  <section class="panel clean-panel">
-    <h2>📋 Удобные списки для обзвона по категориям</h2>
-    <p>Открывай направление списком: номер, название, сайт, телефон, статусы, моментальный комментарий и поле «что узнали».</p>
-    <div class="category-list-buttons" id="categoryListButtons"></div>
-  </section>
+  <details class="panel clean-panel extra-tools">
+    <summary>📋 Списки по категориям</summary>
+    <div class="details-body">
+      <p>Открывай направление списком: сайт, телефон, статусы, комментарий и «что узнали».</p>
+      <div class="category-list-buttons" id="categoryListButtons"></div>
+    </div>
+  </details>
 
 
   <details class="panel extra-tools"><summary>✉️ Письма и скрипты</summary><div class="quick-block">
@@ -294,19 +335,21 @@
 
 
 
-  <!-- Карточки контактов перенесены вниз страницы по просьбе пользователя -->
-  <section class="panel mobile-data-panel">
-    <div class="mobile-section-title"><b>📱 Карточки контактов</b><span id="mobileCount">0</span></div>
-    <input id="mobileSearch" class="mobile-search" placeholder="Поиск по компании, email, направлению" oninput="renderMobileCards()" />
-    <div class="mobile-toolbar">
-      <button class="btn-warn" onclick="mobileMode='call';renderMobileCards()">☎️ Надо звонить</button>
-      <button class="btn-blue" onclick="mobileMode='sent';renderMobileCards()">📨 КП отправлено</button>
-      <button class="btn-green" onclick="mobileMode='hot';renderMobileCards()">🔥 Тёплые</button>
-      <button class="btn-red" onclick="mobileMode='closed';renderMobileCards()">🚫 Нет интереса</button>
-      <button onclick="mobileMode='all';renderMobileCards()">📇 Все</button>
+  <!-- Все карточки оставлены, но убраны в раскрывающийся блок, чтобы не забивать страницу -->
+  <details class="panel mobile-data-panel extra-tools">
+    <summary>📱 Все карточки контактов <span id="mobileCount">0</span></summary>
+    <div class="details-body">
+      <input id="mobileSearch" class="mobile-search" placeholder="Поиск по компании, email, направлению" oninput="renderMobileCards()" />
+      <div class="mobile-toolbar">
+        <button class="btn-warn" onclick="mobileMode='call';renderMobileCards()">☎️ Надо звонить</button>
+        <button class="btn-blue" onclick="mobileMode='sent';renderMobileCards()">📨 КП отправлено</button>
+        <button class="btn-green" onclick="mobileMode='hot';renderMobileCards()">🔥 Тёплые</button>
+        <button class="btn-red" onclick="mobileMode='closed';renderMobileCards()">🚫 Нет интереса</button>
+        <button onclick="mobileMode='all';renderMobileCards()">📇 Все</button>
+      </div>
+      <div id="mobileCards" class="mobile-cards"></div>
     </div>
-    <div id="mobileCards" class="mobile-cards"></div>
-  </section>
+  </details>
 </main>
 
 
@@ -497,7 +540,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: нд. Следующий контакт: 26.06.2026. Что сейчас: КП ушло, но ответа нет.",
     "nextCall": "2026-06-26"
   },
@@ -519,7 +562,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -563,7 +606,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -585,7 +628,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -607,7 +650,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -629,7 +672,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -651,7 +694,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -673,7 +716,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 25.06.2026. Приоритет: Средний. Что сейчас: Почта.",
     "nextCall": ""
   },
@@ -695,7 +738,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Приоритет: Средний. Что сейчас: Почта.",
     "nextCall": ""
   },
@@ -717,7 +760,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -739,7 +782,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -761,7 +804,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "КП отправлено. Следующий шаг: звонок и уточнение закупщика.",
     "nextCall": ""
   },
@@ -777,13 +820,13 @@ const baseLeads = [
     "offer": "Уточнить актуальный email и отправить КП",
     "priority": "B рабочий",
     "defaults": {
-      "write": "fail",
-      "kp": "fail",
+      "write": "open",
+      "kp": "open",
       "form": "open",
       "call": "open",
       "follow": "open"
     },
-    "interest": "Email не работает",
+    "interest": "Не интересно",
     "comment": "info@septic-doma.ru не работает: user not found.",
     "nextCall": ""
   },
@@ -871,13 +914,14 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 25.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: нд. Что сейчас: Форма поставщика (контакта нет) — ждём.",
     "nextCall": ""
   },
   {
     "id": "darvin",
     "company": "Дарвин",
+    "hardRefusal": true,
     "direction": "Оптовики сад/дача/хозтовары",
     "type": "Опт / сад / хозтовары",
     "who": "Сеть садовых гипермаркетов с ассортиментом удобрений и садовых товаров.",
@@ -915,7 +959,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Интересно",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 25.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: Да. Следующий контакт: 14.07.2026. Что сейчас: Направить инфо по гидрогелю. Ответственный будет 14.07. Гидрогель: написать, что мы производитель.",
     "nextCall": "2026-07-14"
   },
@@ -937,7 +981,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 25.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: нд. Следующий контакт: 02.07.2026. Что сейчас: Ногинск.",
     "nextCall": "2026-07-02"
   },
@@ -959,7 +1003,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Средний. Что сейчас: КП отправлено, подробностей по результату пока нет.",
     "nextCall": ""
   },
@@ -981,13 +1025,14 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: нд. Следующий контакт: 08.07.2026. Что сейчас: Отправить ещё раз КП.",
     "nextCall": "2026-07-08"
   },
   {
     "id": "sv-sad",
     "company": "СВ-САД",
+    "hardRefusal": true,
     "direction": "Оптовики сад/дача/хозтовары",
     "type": "Опт / сад / хозтовары",
     "who": "Региональный садовый центр, подходит для садовой линейки.",
@@ -1025,7 +1070,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: нд. Следующий контакт: 26.06.2026. Что сейчас: Посмотреть сайт Тимирязевская академия, номер телефона.",
     "nextCall": "2026-06-26"
   },
@@ -1047,7 +1092,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Интересно",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: Да. Следующий контакт: 26.06.2026. Что сейчас: Месяц и продажа финиш. Осень–октябрь. Контакт: Shpak@sad.ru",
     "nextCall": "2026-06-26"
   },
@@ -1069,13 +1114,14 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 26.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: нд. Следующий контакт: 26.06.2026. Что сейчас: Форма партнёра.",
     "nextCall": "2026-06-26"
   },
   {
     "id": "sunoptom",
     "company": "SunOptom",
+    "hardRefusal": true,
     "direction": "Оптовики сад/дача/хозтовары",
     "type": "Опт / сад / хозтовары",
     "who": "Хозтовары, дача и сад, опт.",
@@ -1113,7 +1159,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 29.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: нд. Следующий контакт: 29.06.2026. Что сейчас: Направила повторно.",
     "nextCall": "2026-06-29"
   },
@@ -1135,13 +1181,14 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Интересно",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 29.06.2026. Статус: КП отправлено. Приоритет: Средний. Интересуем?: Да. Следующий контакт: 29.06.2026. Что сейчас: Удобрения: направила КП, позвонить.",
     "nextCall": "2026-06-29"
   },
   {
     "id": "maximum-tools",
     "company": "Maximum Tools",
+    "hardRefusal": true,
     "direction": "Оптовики сад/дача/хозтовары",
     "type": "Опт / сад / хозтовары",
     "who": "Хозтовары оптом со склада в Москве.",
@@ -1179,7 +1226,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 29.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: нд. Следующий контакт: 29.06.2026. Что сейчас: Без ответа.",
     "nextCall": "2026-06-29"
   },
@@ -1487,7 +1534,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "",
     "nextCall": ""
   },
@@ -2719,7 +2766,7 @@ const baseLeads = [
       "call": "open",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "",
     "nextCall": ""
   },
@@ -2917,7 +2964,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Интересно",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 24.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: Да. Следующий контакт: 24.06.2026. Что сейчас: Жду контакт закупки.",
     "nextCall": "2026-06-24"
   },
@@ -2939,7 +2986,7 @@ const baseLeads = [
       "call": "done",
       "follow": "open"
     },
-    "interest": "Нет данных",
+    "interest": "Не интересно",
     "comment": "Дата последнего контакта: 25.06.2026. Статус: КП отправлено. Приоритет: Высокий. Интересуем?: нд. Следующий контакт: 02.07.2026. Что сейчас: Екатеринбург",
     "nextCall": "2026-07-02"
   }
@@ -3406,10 +3453,10 @@ function renderMainAnalytics(){
       <div class="summary-donut-wrap">
         <div class="summary-donut" style="background:${donutBg}" title="ОК/интерес: ${hot}; не интересно: ${closed}; звонить: ${needcall}; КП/форма: ${sent}"><div class="summary-donut-center"><b>${leads.length}</b><span>лидов</span><em>${closed} отказ</em></div></div>
         <div>
-          <div class="legend"><span><i class="dot green"></i>ОК / интерес ${hot}</span><span><i class="dot red"></i>не ОК ${closed}</span><span><i class="dot orange"></i>звонить ${needcall}</span><span><i class="dot blue"></i>КП/форма ${sent}</span><span><i class="dot purple"></i>проблемы ${issue}</span><span><i class="dot gray"></i>новые/прочее</span></div>
+          <div class="legend"><span><i class="dot green"></i>ОК / интерес ${hot}</span><span><i class="dot red"></i>не ОК ${closed}</span><span><i class="dot orange"></i>звонить ${needcall}</span><span><i class="dot blue"></i>КП/форма ${sent}</span><span><i class="dot purple"></i>проблемы ${issue}</span><span><i class="dot gray"></i>архив/новые</span></div>
           <div class="summary-metrics" style="margin-top:12px">
             ${metricCard('В работе',active,'green',"openTopStatList('active')")}
-            ${metricCard('Не интересно',closed,'red',"openTopStatList('closed')")}
+            ${metricCard('Нет интереса / закрыто',closed,'red',"openTopStatList('closed')")}
             ${metricCard('Надо звонить',needcall,'orange',"openTopStatList('call')")}
             ${metricCard('Проблемы',issue,'red',"openTopStatList('issue')")}
           </div>
@@ -3454,7 +3501,7 @@ function renderStats(){
     ['Есть email',emails,'email','Контакты с email'],
     ['Надо звонить',callCount,'call','Кому звонить сегодня'],
     ['Тёплых',hot,'hot','Контакты с интересом'],
-    ['Не интересно',notInterested,'closed','Компании, где зафиксирован отказ или нет интереса']
+    ['Нет интереса / закрыто',notInterested,'closed','Все компании из закрытого списка: отказ, без ответа, ждём контакт или низкий приоритет']
   ];
   document.getElementById('stats').innerHTML=items.map(x=>`<div class="stat clickable" onclick="openTopStatList('${x[2]}')" title="${x[3]}"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('');
   const top=document.getElementById('callBadgeTop'); if(top) top.textContent=callCount;
@@ -3541,7 +3588,7 @@ function renderContactMiniCard(l, sourceMetric){
     <div class="small"><b>Сделано:</b> ${tasks}</div>
     ${reason}
     ${l.offer?`<div class="small"><b>Что предложить:</b> ${escapeHTML(l.offer)}</div>`:''}
-    ${s.comment?`<div class="small"><b>Комментарий:</b> ${escapeHTML(s.comment)}</div>`:''}
+    ${s.comment?`<details class="mini-details"><summary>Комментарий / что сейчас</summary><div class="small">${escapeHTML(s.comment)}</div></details>`:''}
     <div class="segment-actions">
       ${l.site?`<a href="${escapeAttr(normalizeUrl(l.site))}" target="_blank" rel="noopener">🌐 Сайт</a><button onclick="copyText('${escapeAttr(l.site)}')">🔗 Скопировать сайт</button>`:''}
       ${l.email?`<button class="email-kp" onclick="prepareKPEmail('${l.id}')">📧 Email + КП</button>`:''}
@@ -3647,7 +3694,7 @@ function renderSegmentStats(){
     const bg=`conic-gradient(var(--green) 0deg ${dGreen}deg, var(--orange) ${dGreen}deg ${dOrange}deg, var(--blue) ${dOrange}deg ${dBlue}deg, var(--yellow) ${dBlue}deg ${dYellow}deg, var(--red) ${dYellow}deg ${dRed}deg, #7c3aed ${dRed}deg ${dPurple}deg, #e5e7eb ${dPurple}deg 360deg)`;
     return `<div class="segment-card">
       <div class="segment-head"><div><div class="segment-title">${g.title}</div><div class="segment-sub">${g.sub}</div></div><span class="badge">${total}</span></div>
-      <div class="donut" style="background:${bg}" title="ОК/интерес: ${hot}; надо звонить: ${needCall}; КП/форма: ${sent}; написали: ${written}; не интересно: ${notInterested}; проблемы: ${issues}; новые/прочее: ${bucket.other}"><div class="donut-center"><b>${total}</b><span>лидов</span><em>${hot} ок · ${needCall} звон\n${notInterested} отказ</em></div></div>
+      <div class="donut" style="background:${bg}" title="ОК/интерес: ${hot}; надо звонить: ${needCall}; КП/форма: ${sent}; написали: ${written}; не интересно: ${notInterested}; проблемы: ${issues}; архив/новые: ${bucket.other}"><div class="donut-center"><b>${total}</b><span>лидов</span><em>${hot} ок · ${needCall} звон\n${notInterested} отказ</em></div></div>
       <div class="metric-list">
         <div class="metric-row total" onclick="openSegmentList('${g.id}','total')"><span>Всего клиентов</span><b>${total}</b></div>
         <div class="metric-row written" onclick="openSegmentList('${g.id}','written')"><span>Написали</span><b>${written}</b></div>
@@ -3655,10 +3702,10 @@ function renderSegmentStats(){
         <div class="metric-row called" onclick="openSegmentList('${g.id}','called')"><span>Обзвонили</span><b>${called}</b></div>
         <div class="metric-row called" onclick="openSegmentList('${g.id}','needcall')"><span>Надо позвонить</span><b>${needCall}</b></div>
         <div class="metric-row hotMetric" onclick="openSegmentList('${g.id}','hot')"><span>Интерес есть</span><b>${hot}</b></div>
-        <div class="metric-row closedMetric" onclick="openSegmentList('${g.id}','not_interest')"><span>Не интересно</span><b>${notInterested}</b></div>
+        <div class="metric-row closedMetric" onclick="openSegmentList('${g.id}','not_interest')"><span>Нет интереса / закрыто</span><b>${notInterested}</b></div>
         <div class="metric-row" onclick="openSegmentList('${g.id}','issue')"><span>Email / проблема</span><b>${issues}</b></div>
       </div>
-      <div class="legend"><span><i class="dot green"></i>ОК/интерес</span><span><i class="dot orange"></i>звонить</span><span><i class="dot blue"></i>КП/форма</span><span><i class="dot yellow"></i>написали</span><span><i class="dot red"></i>отказ</span><span><i class="dot purple"></i>проблема</span><span><i class="dot gray"></i>новые/прочее</span></div>
+      <div class="legend"><span><i class="dot green"></i>ОК/интерес</span><span><i class="dot orange"></i>звонить</span><span><i class="dot blue"></i>КП/форма</span><span><i class="dot yellow"></i>написали</span><span><i class="dot red"></i>отказ</span><span><i class="dot purple"></i>проблема</span><span><i class="dot gray"></i>архив/новые</span></div>
     </div>`;
   }).join('');
   const el=document.getElementById('segmentStats'); if(el) el.innerHTML=html;
@@ -3677,7 +3724,7 @@ function openSegmentList(group, metric){
       <div class="small"><b>Что сделано:</b> ${escapeHTML(done)}</div>
       <div class="small"><b>Интерес:</b> ${escapeHTML(s.interest||'Нет данных')}</div>
       <div class="small"><b>Что предложить:</b> ${escapeHTML(l.offer||'КП по ассортименту')}</div>
-      ${s.comment?`<div class="small"><b>Комментарий:</b> ${escapeHTML(s.comment)}</div>`:''}
+      ${s.comment?`<details class="mini-details"><summary>Комментарий / что сейчас</summary><div class="small">${escapeHTML(s.comment)}</div></details>`:''}
       <div class="segment-actions">
         ${l.site?`<a class="btn btn-blue" target="_blank" href="${escapeAttr(normalizeUrl(l.site))}">🔗 Сайт</a>`:''}
         ${l.email?`<button class="btn-blue email-kp" onclick="prepareKPEmail('${l.id}')">📧 КП на email</button>`:''}
@@ -3801,7 +3848,7 @@ function mobileCardHTML(l){
     <div class="mobile-card-meta"><b>${escapeHTML(l.direction||'')}</b><br>${escapeHTML(l.type||'')}<br>${escapeHTML(l.offer||'')}</div>
     <div class="small"><b>Интерес:</b> ${escapeHTML(s.interest||'Нет данных')}</div>
     <div class="small"><b>Сделано:</b> ${tasks}</div>
-    ${s.comment?`<div class="small"><b>Комментарий:</b> ${escapeHTML(s.comment)}</div>`:''}
+    ${s.comment?`<details class="mini-details"><summary>Комментарий / что сейчас</summary><div class="small">${escapeHTML(s.comment)}</div></details>`:''}
     <div class="mobile-card-actions">
       ${l.site?`<a href="${escapeAttr(normalizeUrl(l.site))}" target="_blank" rel="noopener">🌐 Сайт</a>`:'<button disabled>🌐 нет сайта</button>'}
       ${l.email?`<button class="email-kp" onclick="prepareKPEmail('${l.id}')">📧 Email + КП</button>`:'<button disabled>📧 нет email</button>'}
@@ -4580,7 +4627,7 @@ function currentLeadBucket(lead, callIds){
   const s = ensureLeadState(lead.id);
   const t = s.tasks || {};
   if(isIssueLead(lead) || s.interest === 'Email не работает') return 'issue';
-  if(s.interest === 'Не интересно') return 'bad';
+  if(s.interest === 'Не интересно') return lead.hardRefusal ? 'bad' : 'other';
   if(isPositiveInterest(s.interest)) return 'hot';
   if((callIds && callIds.has(lead.id)) || leadNeedsCall(lead)) return 'call';
   if(t.kp === 'done' || t.form === 'done') return 'sent';
@@ -4661,10 +4708,10 @@ function renderMainAnalytics(){
           <div class="summary-donut-center"><b>${leads.length}</b><span>лидов</span><em>${compactBucketText(buckets)}</em></div>
         </div>
         <div>
-          <div class="legend"><span><i class="dot green"></i>ОК / интерес ${buckets.hot}</span><span><i class="dot orange"></i>надо звонить ${buckets.call}</span><span><i class="dot blue"></i>КП/форма ${buckets.sent}</span><span><i class="dot yellow"></i>написали ${buckets.written}</span><span><i class="dot red"></i>не ОК ${buckets.bad}</span><span><i class="dot purple"></i>проблемы ${buckets.issue}</span><span><i class="dot gray"></i>новые ${buckets.other}</span></div>
+          <div class="legend"><span><i class="dot green"></i>ОК / интерес ${buckets.hot}</span><span><i class="dot orange"></i>надо звонить ${buckets.call}</span><span><i class="dot blue"></i>КП/форма ${buckets.sent}</span><span><i class="dot yellow"></i>написали ${buckets.written}</span><span><i class="dot red"></i>реальный отказ ${buckets.bad}</span><span><i class="dot purple"></i>проблемы ${buckets.issue}</span><span><i class="dot gray"></i>архив/новые ${buckets.other}</span></div>
           <div class="summary-metrics" style="margin-top:12px">
             ${metricCard('В работе',active,'green',"openTopStatList('active')")}
-            ${metricCard('Не интересно',closed,'red',"openTopStatList('closed')")}
+            ${metricCard('Нет интереса / закрыто',closed,'red',"openTopStatList('closed')")}
             ${metricCard('Надо звонить',needcall,'orange',"openTopStatList('call')")}
             ${metricCard('Проблемы',issue,'red',"openTopStatList('issue')")}
           </div>
@@ -4726,13 +4773,46 @@ function renderSegmentStats(){
         <div class="metric-row called" onclick="openSegmentList('${g.id}','called')"><span>Обзвонили</span><b>${called}</b></div>
         <div class="metric-row called" onclick="openSegmentList('${g.id}','needcall')"><span>Надо позвонить</span><b>${needCall}</b></div>
         <div class="metric-row hotMetric" onclick="openSegmentList('${g.id}','hot')"><span>Интерес есть</span><b>${hot}</b></div>
-        <div class="metric-row closedMetric" onclick="openSegmentList('${g.id}','not_interest')"><span>Не интересно</span><b>${notInterested}</b></div>
+        <div class="metric-row closedMetric" onclick="openSegmentList('${g.id}','not_interest')"><span>Нет интереса / закрыто</span><b>${notInterested}</b></div>
         <div class="metric-row" onclick="openSegmentList('${g.id}','issue')"><span>Email / проблема</span><b>${issues}</b></div>
       </div>
-      <div class="legend"><span><i class="dot green"></i>ОК/интерес ${buckets.hot}</span><span><i class="dot orange"></i>звонить ${buckets.call}</span><span><i class="dot blue"></i>КП/форма ${buckets.sent}</span><span><i class="dot yellow"></i>написали ${buckets.written}</span><span><i class="dot red"></i>отказ ${buckets.bad}</span><span><i class="dot purple"></i>проблема ${buckets.issue}</span><span><i class="dot gray"></i>новые ${buckets.other}</span></div>
+      <div class="legend"><span><i class="dot green"></i>ОК/интерес ${buckets.hot}</span><span><i class="dot orange"></i>звонить ${buckets.call}</span><span><i class="dot blue"></i>КП/форма ${buckets.sent}</span><span><i class="dot yellow"></i>написали ${buckets.written}</span><span><i class="dot red"></i>отказ ${buckets.bad}</span><span><i class="dot purple"></i>проблема ${buckets.issue}</span><span><i class="dot gray"></i>архив/новые ${buckets.other}</span></div>
     </div>`;
   }).join('');
   const el=document.getElementById('segmentStats'); if(el) el.innerHTML=html;
+}
+
+
+function renderFocusStrip(){
+  const el=document.getElementById('focusStrip'); if(!el) return;
+  const leads=dedupeLeadList(filteredLeads());
+  const closed=countMetric(leads,'closed');
+  const call=countMetric(leads,'needcall');
+  const hot=countMetric(leads,'hot');
+  const sent=countMetric(leads,'sent');
+  el.innerHTML=`
+    <div class="focus-btn orange" onclick="openTopStatList('call')"><span>☎️ Надо позвонить</span><b>${call}</b></div>
+    <div class="focus-btn green" onclick="openTopStatList('hot')"><span>🔥 Интерес есть</span><b>${hot}</b></div>
+    <div class="focus-btn blue" onclick="openTopStatList('sentAll')"><span>📨 КП / форма</span><b>${sent}</b></div>
+    <div class="focus-btn red" onclick="openTopStatList('closed')"><span>🚫 Нет интереса</span><b>${closed}</b></div>`;
+}
+// Упрощённая верхняя статистика + синхронизация бейджей в шапке.
+function renderStats(){
+  const leads=dedupeLeadList(filteredLeads()); let doneTasks=0,totalTasks=0,emails=0,hot=0,notInterested=0;
+  leads.forEach(l=>{const s=ensureLeadState(l.id); Object.keys(taskNames).forEach(k=>{totalTasks++; if(s.tasks[k]==='done')doneTasks++;}); if(l.email)emails++; if(isPositiveInterest(s.interest))hot++; if(s.interest==='Не интересно')notInterested++;});
+  const callCount = countMetric(leads,'needcall');
+  const items=[
+    ['Лидов',leads.length,'all','Все контакты'],
+    ['Сделано',doneTasks+' / '+totalTasks,'done','Контакты, где уже есть действия'],
+    ['Email',emails,'email','Контакты с email'],
+    ['Звонить',callCount,'call','Кому звонить сегодня'],
+    ['Тёплые',hot,'hot','Контакты с интересом'],
+    ['Нет интереса',notInterested,'closed','Компании, где зафиксирован отказ или нет интереса']
+  ];
+  document.getElementById('stats').innerHTML=items.map(x=>`<div class="stat clickable" onclick="openTopStatList('${x[2]}')" title="${x[3]}"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('');
+  const top=document.getElementById('callBadgeTop'); if(top) top.textContent=callCount;
+  const closedTop=document.getElementById('closedBadgeTop'); if(closedTop) closedTop.textContent=notInterested;
+  renderFocusStrip();
 }
 
 // При открытии сайта исправляем старые противоречивые состояния из браузера.
